@@ -121,3 +121,25 @@ namespaces would be maintained by server-side hooks.  Thus, there would be
 branches available to discovery tools to allow inspection of the heads in each
 sub-repo, and users could easily make local clones containing only refs from a
 specific sub-repo.
+
+# Experiment
+
+@novalis and others raised questions about possible server-side performance
+problems with this scheme, especially for fetches and pushes.  To address those
+concerns and see how and see how a repository implemented this way would feel
+at scale, I created the `generate-repo.js` script and used it to create an
+enormous mono-repo, which I have hosted here:
+https://github.com/bpeabody/mongo.  This repository has 260,000 commits on
+`master` and around 26,000 submodules.
+
+Unfortunately, you can't clone that repository and begin using it like a
+mono-repo because Github doesn't appear to support the
+`uploadpack.allowReachableSHA1InWant` we need to directly fetch commits
+(neither does Gitlab or Bitbucket).  You can, however, clone that repository
+and host it locally.
+
+Findings so far are very promising. The `clone` operation shows the performance
+that would be expected from a repository with so many commits and
+submodules -- taking about 45s.  Similarly, `push` and `fetch` take just a few
+seconds each.  I have yet to see any evidence of the supralinear degradation
+that we feared, that would have been very evident in a repository of this size.
