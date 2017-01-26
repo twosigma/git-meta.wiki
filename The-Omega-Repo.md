@@ -1,11 +1,53 @@
-# What if sub-repos weren't backed by repositories?
+# Definition
 
-First we realized that managing refs for sub-repos was difficult and
-unnecessary.  Then, we realized that the same applied to forks -- we fork the
-meta-repo, but not sub-repos.
+An *omega-repo* is a special type of mono-repo wherein the meta-repo and
+sub-repos live in one Git repository.
 
-What if on the back-end we didn't have a meta-repo and some number of
-sub-repos, but only a single, truly *mono* repo?
+# Usage
+
+I have [under review](https://github.com/twosigma/git-meta/pull/184) a
+command that will enable a full omega-repo workflow.  To create a
+brand-new sub-repo:
+
+```bash
+$ git meta new my/sub/repo
+Created new sub-repo my/sub/repo.  It is currently empty.  Please
+stage changes and/or make a commit before finishing with 'git meta commit';
+you will not be able to use 'git meta commit' until you do so.
+$ touch my/sub/repo/README.md
+$ git meta add .
+```
+
+Or, to create a sub-repo by importing existing history:
+
+```bash
+$ git meta new -i http://example.com/my-repo.git my/imported/repo
+```
+
+At this point, your new repositories are staged for commit:
+
+```bash
+On branch master.
+Changes to be committed:
+  (use "git meta reset HEAD <file>..." to unstage)
+
+        new file:     my/imported/repo (submodule, newly created)
+        new file:     my/sub/repo (submodule, newly created)
+        new file:     my/sub/repo/README.md
+```
+
+You can commit them and push to a branch as normal:
+
+```bash
+$ git meta commit -m "created some sub-repos"
+$ git meta push origin master:new-repos
+```
+
+It's important to note that the `new` command does not interact
+with any back-end and has no side-effects outside the repository
+on which it operates.  The changes it makes and any created
+repositories (e.g., `my/imported/repo`) exist only in your local
+repository until pushed upstream.
 
 # Implementation
 
@@ -35,7 +77,6 @@ Rename is effectively implemented as delete + create.
 It's important to note that none of the lifecycle operations described above
 require interacting with the back-end.  If a user locally creates a sub-repo
 then changes his or her mind, there is no "mess" left on the back-end.
-
 
 # Advantages
 
@@ -74,7 +115,7 @@ possibilities:
   wants to work entirely locally, for example, it's very easy to fetch all
   necessary refs in one shot rather than issuing potentially thousands of fetch
   commands.
-- __Anyone Git repo can be a mono-repo!__ -- With the new approach, any
+- __Any Git repo can be a mono-repo!__ -- With the new approach, any
   individual repository can be a mon-repo.  A normal Github repository can be a
   mono-repo.  You don't need to have a managed server instance with
   programmatic access for repository creation.
