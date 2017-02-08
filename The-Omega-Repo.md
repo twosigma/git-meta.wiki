@@ -54,7 +54,8 @@ repository until pushed upstream.
 Implementing this scheme is easy, and doesn't conflict with the existing
 proposal for mono-repos: when sub-repos are created, they simply have the same
 URL as the meta-repo.  That is, all sub-repos and the meta-repo share the same
-URL.  Existing methods of opening, fetching from, and pushing to sub-repos
+URL.  Specifically, each submodule has an entry of "." in the `.gitmodules`
+file.  Existing methods of opening, fetching from, and pushing to sub-repos
 remain the same.  Alternatively, we could completely ignore URLs configured
 with a submodule.
 
