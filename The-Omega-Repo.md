@@ -153,7 +153,9 @@ back-end repositories for sub-repos, and I'm sure others will find more:
   searching and navigation from, e.g., Github, if there are no formal
   sub-repos.
 - __Cloning__ -- There is no way to quickly and easily clone a single sub-repo.
-
+- __Submodule Refs__ -- You lose the ability to mirror meta-level refs inside
+  the individual submodules, since pushing them to the server would cause a 
+  collision. But someday `git meta` will be able to manage these locally for you.
 ## Mitigation with namespaces
 
 We may be able to mitigate some of the above disadvantages by using Git
