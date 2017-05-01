@@ -156,6 +156,9 @@ back-end repositories for sub-repos, and I'm sure others will find more:
 - __Submodule Refs__ -- You lose the ability to mirror meta-level refs inside
   the individual submodules, since pushing them to the server would cause a 
   collision. But someday `git meta` will be able to manage these locally for you.
+- __Poor vanilla performance__ -- The `git submodule update --init` command will
+  be very slow, since by default this *clones the entire omega repo*. By contrast,
+  `git meta open` is unaffected, since it only fetches the named sha1.
 ## Mitigation with namespaces
 
 We may be able to mitigate some of the above disadvantages by using Git
